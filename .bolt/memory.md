@@ -2,27 +2,28 @@
 
 ## Product intent & audience
 
-- Project: "Kapda App" — imported handover project; details (purpose, audience, features) are defined in a `docs/` folder that has not yet been imported.
+- "Kapda App" — a fabric/textile business management app for owner Murtaza ("Created by Murtaza" branding). Documentation is now imported (at project root, not in `docs/`): `MASTER_REQUIREMENTS.md`, `LOCKED_DECISIONS.md`, `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `HANDOVER.md`, `BOLT_IMPLEMENTATION_PROMPT.md`, plus `README.md`, `PROGRESS_TRACKER.md`, `CHANGELOG.md`, `TEST_REPORT.md`.
+- Approved sections: Fabric Register, Supplier, Settings, About. Business functions (data entry, persistence) are NOT yet implemented.
 
 ## Brand personality & voice
 
-- Not yet determinable — no documentation, UI, or source code imported.
+- Simple, personal, owner-operated tool: sidebar branding "Kapda App" / "Created by Murtaza"; logo and owner photo are placeholders pending real assets.
 
 ## Visual design & UX direction
 
-- No UI exists yet; no screens, components, or design direction observed.
-- Any visual/UX requirements are expected to come from the missing docs (especially `MASTER_REQUIREMENTS.md` and `LOCKED_DECISIONS.md`).
+- Current UI is a starter navigation shell only: sidebar navigation, four sections with correct tabs and toolbar placeholders; search boxes render but only echo input.
+- No login screen yet; login is part of Phase 1 scope (shell, branding, login, navigation, searchable controls).
 
 ## Decisions, constraints & rationale
 
-- Stack (from starter scaffolding): Vite + TypeScript + Tauri 2; dev server on port 1420; strict TypeScript config.
-- User has imposed a strict inspect-only constraint: no modifying, creating, deleting, renaming, or overwriting files; no implementation, redesign, new features, or DB/config changes until explicit approval.
-- Documentation-driven workflow: `docs/LOCKED_DECISIONS.md` and `IMPLEMENTATION_PLAN.md` are expected to govern implementation phases (e.g., "Phase 1 UI implementation"); user requires approval before starting Phase 1.
-- Report on first inspection (baseline): project import is incomplete.
+- Stack: Vite + TypeScript + Tauri 2; dev server on port 1420; strict TypeScript; SQLite backend in OS app-data folder via Tauri (single `initialize_database` command, one starter table; no business schema).
+- Strict inspect-only constraint from user: no file modification/implementation/redesign/features/DB or config changes until explicit approval.
+- Documentation-driven workflow: `LOCKED_DECISIONS.md` and `IMPLEMENTATION_PLAN.md` govern phases; user approval required before starting Phase 1.
+- Known import issues (fix pending approval): (1) entry point mismatch — page loads `/src/main.ts` but file is at project root, causing blank preview ("Failed to load url /src/main.ts"); (2) docs sit at root while all references expect a `docs/` folder.
 
 ## Open questions & assumptions
 
-- Are the six docs (`MASTER_REQUIREMENTS.md`, `LOCKED_DECISIONS.md`, `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `HANDOVER.md`, `BOLT_IMPLEMENTATION_PROMPT.md`) available for re-import? They are the authoritative source for requirements and locked decisions.
-- Will `src/` (page references `/src/main.ts`, currently missing → "Failed to load url /src/main.ts") and `src-tauri/` (Tauri/Rust backend, SQLite per README) be re-imported, or rebuilt from scratch?
-- Assumption: the intended database is SQLite via Tauri, pending confirmation from `ARCHITECTURE.md`.
-- Project is NOT ready for Phase 1 UI implementation until docs and source are in place; awaiting user approval and re-import.
+- Awaiting user approval to fix the `/src/main.ts` path and docs folder location (import repair only), then to begin Phase 1.
+- Phase 0 decisions still outstanding from user: Fabric ID format, IN/OUT rate basis, debit/credit and mixed-unit balance semantics, voucher uniqueness scope, multi-supplier vouchers, backup retention specifics, password recovery design.
+- Assumption: SQLite via Tauri is the intended database (confirmed by architecture docs presence; details in `ARCHITECTURE.md`).
+- Real logo and owner photo assets not yet provided.

@@ -13,9 +13,12 @@
 
 ## Changed files
 - All files in this starter package.
+- Import repair (approved): moved all documentation into `docs/`; moved `main.ts` and `styles.css` into `src/` and updated `index.html` to load `/src/main.ts` so the preview loads.
 
 ## Verification
 - ZIP structure generated.
+- Preview entry path fixed; frontend loads via `/src/main.ts`.
+- All documentation files present in `docs/` and readable; cross-references resolve.
 - No Windows build, Tauri launch, SQLite business schema or functional data-entry tests run.
 
 ## Exact next step

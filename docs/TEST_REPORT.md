@@ -1,8 +1,15 @@
 # TEST REPORT
 
-Status: NOT RUN.
+Status: PARTIAL (Phase 1 Part A).
 
-This package has not been installed, built, launched or tested in a Windows Tauri environment in this session. The UI shell is a starter scaffold only. All data-entry, search-to-database, backup, restore, Excel and OneDrive behaviors remain implementation tasks until implemented and verified.
+Run in this environment:
+- `npm run build` (TypeScript strict + Vite): PASSED after fixing one missing import (compile-time error only, caught before runtime).
+- Code review of navigation flow: all four sections render through the shared shell; login screen appears at startup and gates the shell.
+
+Not yet run:
+- `npm run tauri dev` / `npm run tauri build` (Windows Tauri launch and packaging).
+- Login credential verification against stored password (backend phase).
+- All data-entry, search-to-database, backup, restore, Excel and OneDrive behaviors remain implementation tasks.
 
 Required tests:
 - `npm install`

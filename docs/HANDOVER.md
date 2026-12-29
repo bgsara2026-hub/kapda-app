@@ -4,6 +4,7 @@
 - Starter scaffold and documentation package prepared.
 - Locked scope captured: four main sections, searchable long lists, app branding, Excel + USB backup in core phase, OneDrive later.
 - Owner logo/photo placeholders included.
+- Phase 1 Part A: login screen UI, modular shell with exactly four approved sections and routing, Settings Login/Editing Password UIs, About page structure, reusable instant-search component. No database/business logic.
 
 ## Pending
 - User to upload ZIP into Bolt and run implementation prompt.
@@ -14,12 +15,15 @@
 ## Changed files
 - All files in this starter package.
 - Import repair (approved): moved all documentation into `docs/`; moved `main.ts` and `styles.css` into `src/` and updated `index.html` to load `/src/main.ts` so the preview loads.
+- Phase 1 Part A: new `src/login.ts`, `src/shell.ts`, `src/pages.ts`, `src/search.ts`, `src/ui.ts`, `src/types.ts`; `src/main.ts` rewritten to compose them; `src/styles.css` extended (login, forms, search list).
 
 ## Verification
 - ZIP structure generated.
 - Preview entry path fixed; frontend loads via `/src/main.ts`.
 - All documentation files present in `docs/` and readable; cross-references resolve.
+- Phase 1 Part A: `npm run build` passes (strict TypeScript + Vite). Browser preview verified: login screen at startup, all four sections open via sidebar, Settings shows separate Login/Editing Password forms, About shows photo/logo placeholders.
+- Login credential check is a placeholder gate until the security/database phase; no persistence yet.
 - No Windows build, Tauri launch, SQLite business schema or functional data-entry tests run.
 
 ## Exact next step
-Upload the ZIP to Bolt, open `docs/BOLT_IMPLEMENTATION_PROMPT.md`, and ask Bolt to follow it. Keep the original ZIP untouched.
+Owner review of Phase 1 Part A; await approval before Phase 1 Part B. Resolve Phase 0 business rules before related workflows are coded.

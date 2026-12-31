@@ -22,3 +22,5 @@
 .multiselect-list li label{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:14px}
 .multiselect-list li label:hover{background:#f5f1e8}
 .multiselect-slot{flex:1;min-width:220px}
+.multiselect-dropdown{padding-bottom:14px}
+.multiselect-done{width:100%;justify-self:stretch;margin-top:2px}

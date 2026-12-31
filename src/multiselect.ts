@@ -109,10 +109,18 @@ export function createMultiSelect(
   });
 
   document.addEventListener("click", (e) => {
+    // Dropdown stays open while selecting; closes only on DONE or outside click.
     if (!container.contains(e.target as Node)) dropdown.hidden = true;
   });
 
-  dropdown.append(searchInput, actions, list);
+  const doneBtn = el("button", "primary multiselect-done", "Done");
+  doneBtn.type = "button";
+  doneBtn.addEventListener("click", () => {
+    dropdown.hidden = true;
+    onChange();
+  });
+
+  dropdown.append(searchInput, actions, list, doneBtn);
   container.append(header, dropdown);
 
   return {

@@ -1,5 +1,6 @@
 import { el, clear } from "./ui";
 import { createSearchList, SearchItem } from "./search";
+import { renderStockOverview } from "./stockoverview";
 
 export function renderFabricRegister(content: HTMLElement): void {
   clear(content);
@@ -20,12 +21,16 @@ export function renderFabricRegister(content: HTMLElement): void {
   toolbar.appendChild(newBtn);
   toolbar.appendChild(editBtn);
 
-  const tabs = ["Fabric Accounts", "Fabric IN", "Fabric OUT", "Inventory & Ledger", "Bulk Import / Export"];
+  const tabs = ["Fabric Accounts", "Fabric IN", "Fabric OUT", "Inventory & Ledger", "Bulk Import / Export", "Stock Overview"];
   const tabbar = el("div", "tabs");
   const panel = el("div", "panel");
 
   const showTab = (name: string): void => {
     clear(panel);
+    if (name === "Stock Overview") {
+      renderStockOverview(panel);
+      return;
+    }
     panel.appendChild(
       el("p", "notice", `${name}: approved entry forms and database workflow arrive in later phases. This Part A covers layout, branding, navigation and login only.`)
     );

@@ -7,6 +7,8 @@
 - Phase 1 Part A: login screen UI, modular shell with exactly four approved sections and routing, Settings Login/Editing Password UIs, About page structure, reusable instant-search component. No database/business logic.
 
 ## Pending
+- Stock Overview prototype complete (demo data): reports dropdown inside Fabric Register, summary cards, ranked search, sorting, multi-select Supplier/Fabric filters, CSV export with Last Purchase Price. 16 logic tests pass; build passes. Owner visual review pending.
+- Note: sandbox reset again — src-tauri (Phase 2 backend) may need rebuild before desktop testing.
 - User to upload ZIP into Bolt and run implementation prompt.
 - Bolt implementation and build/test.
 - User to provide actual logo and owner photo; can be added in Bolt or later in VS Code. Recommended: add later in VS Code after core layout stabilizes, unless user already has final transparent logo and profile image ready.

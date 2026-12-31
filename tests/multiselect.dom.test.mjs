@@ -45,18 +45,16 @@ check("Select All selects every option", ms.selected().length === 3);
 ms.container.querySelectorAll(".linklike")[1].click();
 check("Deselect All clears selection", ms.selected().length === 0);
 
-// Re-select using a FRESH query (list re-renders after Deselect All), then close with DONE
+// Re-select using a FRESH query (list re-renders after Deselect All; rows are
+// alphabetically sorted, so index 2 = "Salam Traders"), then close with DONE
 ms.container.querySelectorAll('.multiselect-list input[type="checkbox"]')[2].click();
 doneBtn.click();
 check("dropdown closes on DONE", dropdown.hidden === true);
-check("selection preserved after closing", ms.selected().length === 1 && ms.selected()[0] === "Bilal Textiles");
+check("selection preserved after closing", ms.selected().length === 1 && ms.selected()[0] === "Salam Traders");
 
 // Reopen — selections still checked
 header.click();
-check("reopening shows selection intact", checkboxes()[2].checked === true && ms.selected().length === 1);
+check("reopening shows selection intact", ms.container.querySelectorAll('.multiselect-list input[type="checkbox"]')[2].checked === true && ms.selected().length === 1);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);
-
-// Diagnostic
-console.log("selected at end:", JSON.stringify(ms.selected()));

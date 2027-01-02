@@ -118,16 +118,16 @@ export function renderFabricAccountDetail(panel: HTMLElement, fabricId?: string)
   render();
 }
 
-function accountCsvLine(t: AccountTxn): string {
-  return [t.date, t.voucher, t.kind, t.party, t.rolls, t.meter, t.rate, t.supervisor]
+function accountCsvLine(t: AccountTxn, fabricName: string): string {
+  return [fabricName, t.date, t.voucher, t.kind, t.party, t.rolls, t.meter, t.rate, t.supervisor]
     .map((c) => (String(c).includes(",") ? `"${c}"` : String(c)))
     .join(",");
 }
 
 function exportAccountCsv(txns: AccountTxn[], account: { fabricName: string; fabricId: string }, label: string): void {
-  const header = ["Date", "Voucher", "Type", "Party", "Rolls", "Meter", "Rate", "Supervisor"];
+  const header = ["Fabric Name", "Date", "Voucher", "Type", "Party", "Rolls", "Meter", "Rate", "Supervisor"];
   const lines = [header.join(",")];
-  for (const t of txns) lines.push(accountCsvLine(t));
+  for (const t of txns) lines.push(accountCsvLine(t, account.fabricName));
   if (txns.length > 0) {
     const inRolls = txns.filter((t) => t.kind === "IN").reduce((s, t) => s + t.rolls, 0);
     const outRolls = txns.filter((t) => t.kind === "OUT").reduce((s, t) => s + t.rolls, 0);

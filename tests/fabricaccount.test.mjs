@@ -35,13 +35,15 @@ const allOut = txns.filter(t => t.kind === "OUT").reduce((s, t) => s + t.rolls, 
 const account = demoStockRows().find(r => r.fabricId === "F-2025-0001");
 check("full-period closing (50) minus... balance matches: 50 IN - 14 OUT = 36; stock row shows 42 (later purchases included)", allIn - allOut === 36);
 
-// Export line shape
-function line(t) {
-  return [t.date, t.voucher, t.kind, t.party, t.rolls, t.meter, t.rate, t.supervisor].join(",");
+// Export line shape (Fabric Name first, matching exportAccountCsv)
+function line(t, fabricName) {
+  return [fabricName, t.date, t.voucher, t.kind, t.party, t.rolls, t.meter, t.rate, t.supervisor].join(",");
 }
-const cols = line(txns[0]).split(",");
-check("export columns: Date,Voucher,Type,Party,Rolls,Meter,Rate,Supervisor",
-  cols.length === 8 && cols[0] === "2025-11-02" && cols[2] === "IN" && cols[6] === "25");
+const cols = line(txns[0], account.fabricName).split(",");
+check("export columns: FabricName,Date,Voucher,Type,Party,Rolls,Meter,Rate,Supervisor",
+  cols.length === 9 && cols[0] === "Nada Cotton Blue" && cols[1] === "2025-11-02" && cols[3] === "IN" && cols[7] === "25");
+check("every export row carries the fabric name",
+  txns.every(t => line(t, account.fabricName).startsWith(account.fabricName + ",")));
 
 // Other fabric's history is distinct
 const other = demoAccountTransactions("F-2025-0002");

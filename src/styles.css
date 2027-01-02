@@ -15,6 +15,7 @@
 .multiselect-header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;height:42px}
 .multiselect-arrow{color:#777}
 .multiselect-dropdown{position:absolute;top:46px;left:0;z-index:30;background:#fff;border:1px solid #d9dce2;border-radius:8px;box-shadow:0 8px 24px rgba(23,25,30,.12);padding:10px;width:300px;display:grid;gap:8px}
+.multiselect-dropdown[hidden]{display:none}
 .multiselect-dropdown input{border:1px solid #d4d7dd;border-radius:6px;padding:8px 10px;font-size:14px;outline:0}
 .multiselect-actions{display:flex;gap:10px}
 .linklike{border:0;background:transparent;color:#a98442;padding:4px 2px;font-size:13px;cursor:pointer;text-decoration:underline}

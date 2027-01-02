@@ -9,6 +9,11 @@ if (typeof globalThis.document === "undefined") {
   Object.defineProperty(globalThis, "window", { value: win, configurable: true });
 }
 
+import { readFileSync } from "fs";
+const css = readFileSync("../src/styles.css", "utf-8");
+const style = document.createElement("style");
+style.textContent = css;
+document.head.appendChild(style);
 const { createMultiSelect } = await import("../src/multiselect.ts");
 
 let pass = 0, fail = 0;
@@ -30,6 +35,8 @@ ms.setOptions(["Salam Traders", "Huzaima Fabrics", "Bilal Textiles"]);
 // Open
 header.click();
 check("dropdown opens on header click", dropdown.hidden === false);
+const shown = (d) => getComputedStyle(d).display !== "none";
+check("dropdown visibly shown (computed display)", shown(dropdown));
 
 // Select two options — dropdown must stay open
 checkboxes()[0].click();
@@ -49,7 +56,8 @@ check("Deselect All clears selection", ms.selected().length === 0);
 // alphabetically sorted, so index 2 = "Salam Traders"), then close with DONE
 ms.container.querySelectorAll('.multiselect-list input[type="checkbox"]')[2].click();
 doneBtn.click();
-check("dropdown closes on DONE", dropdown.hidden === true);
+check("dropdown closes on DONE (hidden attr)", dropdown.hidden === true);
+check("dropdown closes on DONE (computed display)", !shown(dropdown));
 check("selection preserved after closing", ms.selected().length === 1 && ms.selected()[0] === "Salam Traders");
 
 // Reopen — selections still checked

@@ -7,7 +7,7 @@
 - Phase 1 Part A: login screen UI, modular shell with exactly four approved sections and routing, Settings Login/Editing Password UIs, About page structure, reusable instant-search component. No database/business logic.
 
 ## Pending
-- Supplier Management frontend (current, demo data): all four tabs (Supplier/Tailor/Supervisor/Category Management) now have working Add (modal form, auto codes SUP-005/TLR-003/SV-003 next), Edit (same modal prefilled), live search (name/code/phone/company/city partial) and record list tables. 12/12 logic tests pass; build passes. Owner visual review pending.
+- Settings Password Management frontend (current, demo mode): Login and Editing Password forms now verify the current password, validate empty fields, mismatch, minimum length and same-as-current, and show clear success/error messages. Passwords are stored only as in-memory demo hashes — never plain text. Demo credential "demo123" for both forms, shown on screen; changes reset on reload. Recovery design stays pending (no flow invented). 14/14 password logic tests pass; all other suites still green; build passes. Owner visual review pending.
 - Stock Overview export now includes Supervisor Name, Last Purchase Date, Last Purchase Voucher Number (latest bill) — 20/20 tests pass.
 - Stock Overview prototype complete (demo data): reports dropdown inside Fabric Register, summary cards, ranked search, sorting, multi-select Supplier/Fabric filters, CSV export with Last Purchase Price. 16 logic tests pass; build passes. Owner visual review pending.
 - Note: sandbox reset again — src-tauri (Phase 2 backend) may need rebuild before desktop testing.

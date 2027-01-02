@@ -3,6 +3,7 @@ import { createSearchList, SearchItem } from "./search";
 import { renderStockOverview } from "./stockoverview";
 import { renderFabricAccountDetail } from "./fabricaccount";
 import { demoParties, demoCategories, Party, PartyRole, Category } from "./partydata";
+import { changePassword, DEMO_CREDENTIAL_NOTE, PasswordKind } from "./passwords";
 
 export function renderFabricRegister(content: HTMLElement): void {
   clear(content);
@@ -383,88 +384,54 @@ function openCategoryForm(category: Category | null, onSaved: () => void): void 
 export function renderSettings(content: HTMLElement): void {
   clear(content);
 
+  const note = el("p", "demo-note", `${DEMO_CREDENTIAL_NOTE} Changes last until the page reloads. The approved password recovery design remains pending — no recovery flow is implemented yet.`);
+  content.appendChild(note);
+
   const cards = el("div", "cards");
-
-  const loginCard = el("section", "panel");
-  loginCard.appendChild(el("h2", undefined, "Login Password"));
-  const loginForm = el("form", "settings-form") as HTMLFormElement;
-  const cur = passwordField("Current login password");
-  const next = passwordField("New login password");
-  const confirm = passwordField("Confirm new login password");
-  const loginErr = el("p", "form-error");
-  loginErr.hidden = true;
-  const loginOk = el("p", "form-success");
-  loginOk.hidden = true;
-  const loginSave = el("button", "primary", "Save login password");
-  loginSave.type = "submit";
-  loginForm.append(cur.wrap, next.wrap, confirm.wrap, loginErr, loginOk, loginSave);
-  loginForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    // Password persistence connects to the backend in a later phase.
-    const problem =
-      !cur.input.value || !next.input.value
-        ? "Fill in the current and new password fields."
-        : next.input.value !== confirm.input.value
-          ? "New passwords do not match."
-          : "";
-    loginOk.hidden = true;
-    if (problem) {
-      loginErr.textContent = problem;
-      loginErr.hidden = false;
-      return;
-    }
-    loginErr.hidden = true;
-    loginOk.textContent = "Password change will persist once the database phase is complete.";
-    loginOk.hidden = false;
-  });
-  loginCard.appendChild(loginForm);
-
-  const editCard = el("section", "panel");
-  editCard.appendChild(el("h2", undefined, "Editing Password"));
-  editCard.appendChild(
-    el("p", "muted", "Separate from the login password. Required to edit protected records and sub-ledger entries.")
-  );
-  const editForm = el("form", "settings-form") as HTMLFormElement;
-  const ecur = passwordField("Current editing password");
-  const enext = passwordField("New editing password");
-  const econfirm = passwordField("Confirm new editing password");
-  const editErr = el("p", "form-error");
-  editErr.hidden = true;
-  const editOk = el("p", "form-success");
-  editOk.hidden = true;
-  const editSave = el("button", "primary", "Save editing password");
-  editSave.type = "submit";
-  editForm.append(ecur.wrap, enext.wrap, econfirm.wrap, editErr, editOk, editSave);
-  editForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const problem =
-      !ecur.input.value || !enext.input.value
-        ? "Fill in the current and new password fields."
-        : enext.input.value !== econfirm.input.value
-          ? "New passwords do not match."
-          : "";
-    editOk.hidden = true;
-    if (problem) {
-      editErr.textContent = problem;
-      editErr.hidden = false;
-      return;
-    }
-    editErr.hidden = true;
-    editOk.textContent = "Password change will persist once the database phase is complete.";
-    editOk.hidden = false;
-  });
-  editCard.appendChild(editForm);
+  cards.appendChild(passwordCard("Login Password", "login", "Save login password"));
+  cards.appendChild(passwordCard("Editing Password", "editing", "Save editing password", "Separate from the login password. Required to edit protected records and sub-ledger entries."));
 
   const backupCard = el("section", "panel");
   backupCard.appendChild(el("h2", undefined, "Backup & Restore"));
   backupCard.appendChild(
     el("p", "muted", "Excel emergency backup and complete USB backup/restore are implemented in a later phase. OneDrive-ready architecture; cloud automation is a later phase.")
   );
-
-  cards.appendChild(loginCard);
-  cards.appendChild(editCard);
   cards.appendChild(backupCard);
   content.appendChild(cards);
+}
+
+function passwordCard(title: string, kind: PasswordKind, saveLabel: string, subtitle?: string): HTMLElement {
+  const card = el("section", "panel");
+  card.appendChild(el("h2", undefined, title));
+  if (subtitle) card.appendChild(el("p", "muted", subtitle));
+
+  const form = el("form", "settings-form") as HTMLFormElement;
+  const cur = passwordField(`Current ${title.toLowerCase()}`);
+  const next = passwordField("New password");
+  const confirm = passwordField("Confirm new password");
+  const err = el("p", "form-error");
+  err.hidden = true;
+  const ok = el("p", "form-success");
+  ok.hidden = true;
+  const save = el("button", "primary", saveLabel);
+  save.type = "submit";
+  form.append(cur.wrap, next.wrap, confirm.wrap, err, ok, save);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    ok.hidden = true;
+    const result = changePassword(kind, cur.input.value, next.input.value, confirm.input.value);
+    if (!result.ok) {
+      err.textContent = result.error;
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    form.reset();
+    ok.textContent = `${title} changed successfully (demo mode — stored in memory only).`;
+    ok.hidden = false;
+  });
+  card.appendChild(form);
+  return card;
 }
 
 function passwordField(labelText: string): { wrap: HTMLLabelElement; input: HTMLInputElement } {

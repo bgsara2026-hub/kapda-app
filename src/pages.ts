@@ -2,6 +2,7 @@ import { el, clear } from "./ui";
 import { createSearchList, SearchItem } from "./search";
 import { renderStockOverview } from "./stockoverview";
 import { renderFabricAccountDetail } from "./fabricaccount";
+import { demoParties, demoCategories, Party, PartyRole, Category } from "./partydata";
 
 export function renderFabricRegister(content: HTMLElement): void {
   clear(content);
@@ -58,37 +59,31 @@ export function renderFabricRegister(content: HTMLElement): void {
   showTab(tabs[0]);
 }
 
+interface PartyStore {
+  parties: Party[];
+  categories: Category[];
+}
+const store: PartyStore = { parties: demoParties(), categories: demoCategories() };
+
+const PARTY_FIELDS: { key: keyof Party; label: string }[] = [
+  { key: "name", label: "Name" },
+  { key: "phone", label: "Phone" },
+  { key: "company", label: "Company" },
+  { key: "city", label: "City" },
+  { key: "remarks", label: "Remarks" },
+];
+
 export function renderSupplier(content: HTMLElement): void {
   clear(content);
 
-  const tabs = ["Supplier", "Tailor", "Supervisor", "Category Management"];
+  const tabs: (PartyRole | "Category Management")[] = ["Supplier", "Tailor", "Supervisor", "Category Management"];
   const tabbar = el("div", "tabs");
   const panel = el("div", "panel");
-  let search: ReturnType<typeof createSearchList> | null = null;
 
-  const showTab = (name: string): void => {
+  const showTab = (name: PartyRole | "Category Management"): void => {
     clear(panel);
-    if (name === "Category Management") {
-      panel.appendChild(
-        el("p", "notice", "Category Management: approved category list (name, season, remarks) is managed in a later phase.")
-      );
-      return;
-    }
-    const toolbar = el("div", "toolbar");
-    search = createSearchList({
-      placeholder: "Search by name, partial name, code, phone, company, city…",
-      emptyText: `${name} records connect to the database in a later phase.`,
-      onSelect: () => {},
-    });
-    search.setItems(samplePartyItems(name));
-    toolbar.appendChild(search.container);
-    const addBtn = el("button", "primary", "+ Add");
-    addBtn.type = "button";
-    toolbar.appendChild(addBtn);
-    panel.appendChild(toolbar);
-    panel.appendChild(
-      el("p", "notice", `${name} records and code sequences (SUP-, TLR-, SV-) arrive in later phases.`)
-    );
+    if (name === "Category Management") renderCategoryTab(panel);
+    else renderPartyTab(panel, name);
   };
 
   tabs.forEach((name, i) => {
@@ -107,10 +102,282 @@ export function renderSupplier(content: HTMLElement): void {
   showTab(tabs[0]);
 }
 
-function samplePartyItems(prefix: string): SearchItem[] {
-  return [
-    { id: `${prefix}-demo-1`, label: `${prefix} records appear here` },
-  ];
+function renderPartyTab(panel: HTMLElement, role: PartyRole): void {
+  panel.appendChild(el("p", "demo-note", "Demo data only — records connect to the app database in the database phase."));
+
+  const toolbar = el("div", "toolbar");
+  const addBtn = el("button", "primary", `+ Add ${role}`);
+  addBtn.type = "button";
+  const search = createSearchList({
+    placeholder: "Search by name, code, phone, company, city…",
+    emptyText: "",
+    onSelect: (id) => openPartyForm(panel, role, store.parties.find((p) => p.id === id) ?? null, refresh),
+  });
+  toolbar.appendChild(search.container);
+  toolbar.appendChild(addBtn);
+  panel.appendChild(toolbar);
+
+  const listWrap = el("div");
+  panel.appendChild(listWrap);
+
+  function partyItems(): SearchItem[] {
+    return store.parties
+      .filter((p) => p.role === role)
+      .map((p) => ({
+        id: p.id,
+        label: `${p.code} — ${p.name}`,
+        keywords: [p.phone, p.company, p.city].filter(Boolean).join(" "),
+      }));
+  }
+
+  function partyTable(): HTMLElement {
+    const rows = store.parties.filter((p) => p.role === role);
+    const wrap = el("div", "table-wrap");
+    const table = el("table", "report-table parties-table");
+    const thead = el("thead");
+    const hr = el("tr");
+    ["Code", "Name", "Phone", "Company", "City", "Remarks", ""].forEach((h) => hr.appendChild(el("th", undefined, h)));
+    thead.appendChild(hr);
+    const tbody = el("tbody");
+    for (const p of rows) {
+      const tr = el("tr");
+      [p.code, p.name, p.phone, p.company, p.city, p.remarks].forEach((v) =>
+        tr.appendChild(el("td", undefined, v || "—"))
+      );
+      const actions = el("td");
+      const editBtn = el("button", "linklike", "Edit");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", () => openPartyForm(panel, role, p, refresh));
+      actions.appendChild(editBtn);
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    }
+    if (rows.length === 0) {
+      const tr = el("tr");
+      const td = el("td", "search-no-match", `No ${role.toLowerCase()} records yet. Use “+ Add ${role}”.`);
+      td.colSpan = 7;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+    table.append(thead, tbody);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  function refresh(): void {
+    clear(listWrap);
+    listWrap.appendChild(partyTable());
+    search.setItems(partyItems());
+  }
+
+  addBtn.addEventListener("click", () => openPartyForm(panel, role, null, refresh));
+  refresh();
+}
+
+function nextPartyCode(role: PartyRole): string {
+  const prefix = role === "Supplier" ? "SUP" : role === "Tailor" ? "TLR" : "SV";
+  const nums = store.parties
+    .filter((p) => p.role === role && p.code.startsWith(`${prefix}-`))
+    .map((p) => Number(p.code.slice(prefix.length + 1)))
+    .filter((n) => !Number.isNaN(n));
+  const next = (nums.length ? Math.max(...nums) : 0) + 1;
+  return `${prefix}-${String(next).padStart(3, "0")}`;
+}
+
+function openPartyForm(
+  panel: HTMLElement,
+  role: PartyRole,
+  party: Party | null,
+  onSaved: () => void
+): void {
+  const existing = document.querySelector(".party-form-overlay");
+  if (existing) existing.remove();
+
+  const overlay = el("div", "party-form-overlay");
+  const dialog = el("form", "party-form") as HTMLFormElement;
+  dialog.appendChild(el("h3", undefined, party ? `Edit ${role} — ${party.code}` : `New ${role} — ${nextPartyCode(role)}`));
+
+  const inputs = new Map<keyof Party, HTMLInputElement>();
+  for (const f of PARTY_FIELDS) {
+    const label = el("label", "field");
+    label.appendChild(el("span", "field-label", f.label));
+    const input = el("input") as HTMLInputElement;
+    input.type = "text";
+    input.value = party ? String(party[f.key]) : "";
+    label.appendChild(input);
+    dialog.appendChild(label);
+    inputs.set(f.key, input);
+  }
+
+  const err = el("p", "form-error");
+  err.hidden = true;
+  const actions = el("div", "party-form-actions");
+  const cancelBtn = el("button", undefined, "Cancel");
+  cancelBtn.type = "button";
+  const saveBtn = el("button", "primary", "Save");
+  saveBtn.type = "submit";
+  actions.append(cancelBtn, saveBtn);
+  dialog.append(err, actions);
+  overlay.appendChild(dialog);
+  document.body.appendChild(overlay);
+
+  inputs.get("name")!.focus();
+
+  const close = (): void => overlay.remove();
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+  cancelBtn.addEventListener("click", close);
+
+  dialog.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = inputs.get("name")!.value.trim();
+    if (!name) {
+      err.textContent = "Name is required.";
+      err.hidden = false;
+      return;
+    }
+    if (party) {
+      party.name = name;
+      for (const f of PARTY_FIELDS) if (f.key !== "name") (party[f.key] as string) = inputs.get(f.key)!.value.trim();
+    } else {
+      const p: Party = {
+        id: `${role.toLowerCase()}-${Date.now()}`,
+        role,
+        code: nextPartyCode(role),
+        name,
+        phone: inputs.get("phone")!.value.trim(),
+        company: inputs.get("company")!.value.trim(),
+        city: inputs.get("city")!.value.trim(),
+        remarks: inputs.get("remarks")!.value.trim(),
+      };
+      store.parties.push(p);
+    }
+    close();
+    onSaved();
+  });
+}
+
+function renderCategoryTab(panel: HTMLElement): void {
+  panel.appendChild(el("p", "demo-note", "Demo data only — categories connect to the app database in the database phase."));
+
+  const toolbar = el("div", "toolbar");
+  const addBtn = el("button", "primary", "+ Add Category");
+  addBtn.type = "button";
+  toolbar.appendChild(addBtn);
+  panel.appendChild(toolbar);
+
+  const listWrap = el("div");
+  panel.appendChild(listWrap);
+
+  function categoryTable(): HTMLElement {
+    const wrap = el("div", "table-wrap");
+    const table = el("table", "report-table");
+    const thead = el("thead");
+    const hr = el("tr");
+    ["Name", "Season", "Remarks", ""].forEach((h) => hr.appendChild(el("th", undefined, h)));
+    thead.appendChild(hr);
+    const tbody = el("tbody");
+    for (const c of store.categories) {
+      const tr = el("tr");
+      [c.name, c.season, c.remarks].forEach((v) => tr.appendChild(el("td", undefined, v || "—")));
+      const actions = el("td");
+      const editBtn = el("button", "linklike", "Edit");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", () => openCategoryForm(c, refresh));
+      actions.appendChild(editBtn);
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    }
+    if (store.categories.length === 0) {
+      const tr = el("tr");
+      const td = el("td", "search-no-match", "No categories yet. Use “+ Add Category”.");
+      td.colSpan = 4;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+    table.append(thead, tbody);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  function refresh(): void {
+    clear(listWrap);
+    listWrap.appendChild(categoryTable());
+  }
+
+  addBtn.addEventListener("click", () => openCategoryForm(null, refresh));
+  refresh();
+}
+
+function openCategoryForm(category: Category | null, onSaved: () => void): void {
+  const existing = document.querySelector(".party-form-overlay");
+  if (existing) existing.remove();
+
+  const overlay = el("div", "party-form-overlay");
+  const dialog = el("form", "party-form") as HTMLFormElement;
+  dialog.appendChild(el("h3", undefined, category ? `Edit Category — ${category.name}` : "New Category"));
+
+  const nameInput = el("input") as HTMLInputElement;
+  nameInput.type = "text";
+  nameInput.value = category ? category.name : "";
+  const seasonInput = el("input") as HTMLInputElement;
+  seasonInput.type = "text";
+  seasonInput.value = category ? category.season : "";
+  const remarksInput = el("input") as HTMLInputElement;
+  remarksInput.type = "text";
+  remarksInput.value = category ? category.remarks : "";
+
+  const mkField = (labelText: string, input: HTMLInputElement): HTMLLabelElement => {
+    const label = el("label", "field");
+    label.appendChild(el("span", "field-label", labelText));
+    label.appendChild(input);
+    return label;
+  };
+  dialog.append(mkField("Name", nameInput), mkField("Season", seasonInput), mkField("Remarks", remarksInput));
+
+  const err = el("p", "form-error");
+  err.hidden = true;
+  const actions = el("div", "party-form-actions");
+  const cancelBtn = el("button", undefined, "Cancel");
+  cancelBtn.type = "button";
+  const saveBtn = el("button", "primary", "Save");
+  saveBtn.type = "submit";
+  actions.append(cancelBtn, saveBtn);
+  dialog.append(err, actions);
+  overlay.appendChild(dialog);
+  document.body.appendChild(overlay);
+  nameInput.focus();
+
+  const close = (): void => overlay.remove();
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+  cancelBtn.addEventListener("click", close);
+
+  dialog.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name) {
+      err.textContent = "Name is required.";
+      err.hidden = false;
+      return;
+    }
+    if (category) {
+      category.name = name;
+      category.season = seasonInput.value.trim();
+      category.remarks = remarksInput.value.trim();
+    } else {
+      store.categories.push({
+        id: `cat-${Date.now()}`,
+        name,
+        season: seasonInput.value.trim(),
+        remarks: remarksInput.value.trim(),
+      });
+    }
+    close();
+    onSaved();
+  });
 }
 
 export function renderSettings(content: HTMLElement): void {

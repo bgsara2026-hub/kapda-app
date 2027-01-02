@@ -25,3 +25,7 @@
 .multiselect-slot{flex:1;min-width:220px}
 .multiselect-dropdown{padding-bottom:14px}
 .multiselect-done{width:100%;justify-self:stretch;margin-top:2px}
+.party-form-overlay{position:fixed;inset:0;background:rgba(23,25,30,.45);display:grid;place-items:center;z-index:100}
+.party-form{background:#fff;border-radius:12px;padding:22px 24px;width:100%;max-width:420px;display:grid;gap:14px;box-shadow:0 12px 40px rgba(23,25,30,.25);margin:20px}
+.party-form h3{margin:0;font-size:17px}
+.party-form-actions{display:flex;gap:10px;justify-content:end}

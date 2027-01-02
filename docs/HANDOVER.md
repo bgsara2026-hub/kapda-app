@@ -7,7 +7,7 @@
 - Phase 1 Part A: login screen UI, modular shell with exactly four approved sections and routing, Settings Login/Editing Password UIs, About page structure, reusable instant-search component. No database/business logic.
 
 ## Pending
-- Fabric Account history (demo): full/filtered CSV export, From/To date filters, period Total IN/OUT/Closing Balance — complete, 11/11 tests pass; owner visual review pending.
+- Fix round (current): Fabric Account period CSV export now includes Fabric Name as first column (header + every row) — 12/12 tests pass. Multi-select DONE button: CSS `display:grid` on the dropdown overrode the `hidden` attribute, so the dropdown never visually closed; fixed with `.multiselect-dropdown[hidden]{display:none}` in `src/styles.css`. Selections preserved; DOM tests now inject the real stylesheet and verify computed display — 10/10 pass. Build passes. Owner visual review pending.
 - Stock Overview export now includes Supervisor Name, Last Purchase Date, Last Purchase Voucher Number (latest bill) — 20/20 tests pass.
 - Stock Overview prototype complete (demo data): reports dropdown inside Fabric Register, summary cards, ranked search, sorting, multi-select Supplier/Fabric filters, CSV export with Last Purchase Price. 16 logic tests pass; build passes. Owner visual review pending.
 - Note: sandbox reset again — src-tauri (Phase 2 backend) may need rebuild before desktop testing.

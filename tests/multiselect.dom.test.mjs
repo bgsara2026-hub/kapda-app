@@ -10,7 +10,7 @@ if (typeof globalThis.document === "undefined") {
 }
 
 import { readFileSync } from "fs";
-const css = readFileSync("../src/styles.css", "utf-8");
+const css = readFileSync("src/styles.css", "utf-8");
 const style = document.createElement("style");
 style.textContent = css;
 document.head.appendChild(style);
@@ -35,7 +35,7 @@ ms.setOptions(["Salam Traders", "Huzaima Fabrics", "Bilal Textiles"]);
 // Open
 header.click();
 check("dropdown opens on header click", dropdown.hidden === false);
-const shown = (d) => getComputedStyle(d).display !== "none";
+const shown = (d) => win.getComputedStyle(d).display !== "none";
 check("dropdown visibly shown (computed display)", shown(dropdown));
 
 // Select two options — dropdown must stay open

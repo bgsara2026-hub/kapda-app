@@ -265,7 +265,7 @@ function exportCsv(data: StockRow[], report: string): void {
   if (report !== "stock" && report !== "supplier") {
     return;
   }
-  const header = ["Fabric Name", "Supplier Name", "Category", "Rolls", "Yard", "Meter", "Last Purchase Price"];
+  const header = ["Fabric Name", "Supplier Name", "Category", "Rolls", "Yard", "Meter", "Last Purchase Price", "Supervisor Name", "Last Purchase Date", "Last Purchase Voucher Number"];
   const lines = [header.join(",")];
   for (const r of data) {
     const row = [
@@ -276,6 +276,9 @@ function exportCsv(data: StockRow[], report: string): void {
       String(r.yard),
       String(r.meter),
       String(r.lastPurchasePrice),
+      r.supervisorName,
+      r.lastPurchaseDate,
+      r.lastPurchaseVoucher,
     ].map((c) => (c.includes(",") ? `"${c}"` : c));
     lines.push(row.join(","));
   }

@@ -35,10 +35,14 @@ check("combined supplier+fabric filter", rows.filter(r => r.supplierName === "Hu
 check("zero-stock rows exist in demo data", rows.filter(r => r.rolls === 0).length === 2);
 
 function csvLine(r) {
-  return [r.fabricName, r.supplierName, r.category, r.rolls, r.yard, r.meter, r.lastPurchasePrice].join(",");
+  return [r.fabricName, r.supplierName, r.category, r.rolls, r.yard, r.meter, r.lastPurchasePrice, r.supervisorName, r.lastPurchaseDate, r.lastPurchaseVoucher].join(",");
 }
 const cols = csvLine(rows[0]).split(",");
 check("CSV column order: Fabric,Supplier,Category,Rolls,Yard,Meter,Price", cols[0] === "Nada Cotton Blue" && cols[3] === "42" && cols[6] === "28");
+check("CSV includes Supervisor Name (col 8)", cols[7] === "SV Aslam");
+check("CSV includes Last Purchase Date (col 9)", cols[8] === "2025-12-20");
+check("CSV includes Last Purchase Voucher (col 10)", cols[9] === "IN-009");
+check("date/voucher match latest bill, not first", rows[0].priceHistory[0].date === "2025-11-02" && cols[8] !== rows[0].priceHistory[0].date);
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail > 0 ? 1 : 0);

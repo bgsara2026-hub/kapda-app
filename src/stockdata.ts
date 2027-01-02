@@ -57,3 +57,32 @@ export function demoStockRows(): StockRow[] {
     mk("F-2025-0008", "Karandi Printed Teal", "Bilal Textiles", "Karandi", 33, 250, 229, "SV Farid", [["2025-12-10", 1, 41, "IN-008"], ["2025-12-25", 2, 39, "IN-011"]]),
   ];
 }
+
+// Demo transaction history for a fabric account (Fabric Account detail page).
+// IN = purchase received, OUT = issued to tailor. Rolls primary; meter secondary.
+export interface AccountTxn {
+  date: string;
+  voucher: string;
+  kind: "IN" | "OUT";
+  party: string;
+  rolls: number;
+  meter: number;
+  rate: number;
+  supervisor: string;
+}
+
+export function demoAccountTransactions(fabricId: string): AccountTxn[] {
+  if (fabricId !== "F-2025-0001") {
+    return [
+      { date: "2025-12-05", voucher: "IN-005", kind: "IN", party: "Salam Traders", rolls: 18, meter: 110, rate: 31, supervisor: "SV Farid" },
+      { date: "2025-12-15", voucher: "OUT-002", kind: "OUT", party: "Raza Tailors", rolls: 5, meter: 30, rate: 0, supervisor: "SV Farid" },
+    ];
+  }
+  return [
+    { date: "2025-11-02", voucher: "IN-001", kind: "IN", party: "Salam Traders", rolls: 25, meter: 170, rate: 25, supervisor: "SV Aslam" },
+    { date: "2025-11-20", voucher: "OUT-001", kind: "OUT", party: "Raza Tailors", rolls: 8, meter: 55, rate: 0, supervisor: "SV Aslam" },
+    { date: "2025-12-01", voucher: "IN-004", kind: "IN", party: "Salam Traders", rolls: 15, meter: 100, rate: 23, supervisor: "SV Aslam" },
+    { date: "2025-12-10", voucher: "OUT-003", kind: "OUT", party: "Iqbal Stitching", rolls: 6, meter: 40, rate: 0, supervisor: "SV Aslam" },
+    { date: "2025-12-20", voucher: "IN-009", kind: "IN", party: "Salam Traders", rolls: 10, meter: 68, rate: 28, supervisor: "SV Aslam" },
+  ];
+}

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.4.1 — Fabric Account History (demo data)
+- Fabric Accounts tab now opens a demo fabric account detail: full transaction history, From/To date filters with Apply/Clear, period Total IN / Total OUT / Closing Balance cards (opening balance carried forward), CSV export of complete or date-filtered history with totals appended.
+- Demo data only; Stock Overview export/dropdowns untouched; no new sidebar items; production code/DB untouched.
+- 11 logic tests pass (history, date filtering, totals, closing balance, export columns); all prior tests still pass (20/20 stock overview, 8/8 dropdown); build passes.
+
+## 0.4.0 — Stock Overview Prototype (frontend, demo data)
 ## 0.4.0 — Stock Overview Prototype (frontend, demo data)
 - New "Stock Overview" tab inside Fabric Register only. No separate sidebar items, no separate IN/OUT entry forms.
 - Report dropdown: Stock Overview / Supplier-wise / Tailor-wise / Supervisor-wise / Fabric-wise.

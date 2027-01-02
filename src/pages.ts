@@ -1,6 +1,7 @@
 import { el, clear } from "./ui";
 import { createSearchList, SearchItem } from "./search";
 import { renderStockOverview } from "./stockoverview";
+import { renderFabricAccountDetail } from "./fabricaccount";
 
 export function renderFabricRegister(content: HTMLElement): void {
   clear(content);
@@ -29,6 +30,10 @@ export function renderFabricRegister(content: HTMLElement): void {
     clear(panel);
     if (name === "Stock Overview") {
       renderStockOverview(panel);
+      return;
+    }
+    if (name === "Fabric Accounts") {
+      renderFabricAccountDetail(panel);
       return;
     }
     panel.appendChild(
